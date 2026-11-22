@@ -49,6 +49,7 @@ const particles = [
 export default function ProductPage() {
   const [viewers, setViewers] = useState(24);
   const [selectedEdition, setSelectedEdition] = useState(EDITIONS[0]);
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
 
   useEffect(() => {
     EDITIONS.forEach((ed) => {
@@ -68,9 +69,27 @@ export default function ProductPage() {
     return () => clearInterval(interval);
   }, []);
 
+  
+  useEffect(() => {
+    if (!isCheckoutOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsCheckoutOpen(false);
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isCheckoutOpen]);
+
   return (
     <main className="relative min-h-screen overflow-x-clip bg-[#0b0b0a] text-[#eeeae2]">
-     
       <div className="pointer-events-none absolute inset-0">
         <motion.div
           animate={{ scale: [1, 1.12, 1], opacity: [0.06, 0.11, 0.06] }}
@@ -122,7 +141,6 @@ export default function ProductPage() {
       </div>
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 pb-16 pt-20 sm:px-8 sm:pb-20 sm:pt-32 lg:px-12 lg:pb-28">
-       
         <motion.div
           initial={{ opacity: 0, y: -15 }}
           animate={{ opacity: 1, y: 0 }}
@@ -136,9 +154,7 @@ export default function ProductPage() {
           <span className="h-px w-6 bg-[#a89577]/50 sm:w-8" />
         </motion.div>
 
-       
         <div className="relative flex justify-center">
-       
           <motion.div
             animate={{ rotate: 360 }}
             transition={{ duration: 45, repeat: Infinity, ease: "linear" }}
@@ -147,7 +163,6 @@ export default function ProductPage() {
             <span className="absolute left-1/2 top-[-3px] h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#c8b89a]" />
           </motion.div>
 
-         
           <motion.div
             animate={{ rotate: -360 }}
             transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
@@ -177,7 +192,6 @@ export default function ProductPage() {
             style={{ transformStyle: "preserve-3d", perspective: 1200 }}
             className="relative z-20 flex w-[190px] items-center justify-center sm:w-[300px] lg:w-[350px]"
           >
-            
             <div className="relative flex aspect-[4/5] min-h-[240px] w-full items-center justify-center sm:min-h-[350px]">
               <AnimatePresence mode="wait">
                 {selectedEdition.id === "bundle" ? (
@@ -189,7 +203,6 @@ export default function ProductPage() {
                     transition={{ duration: 0.5 }}
                     className="relative flex h-full w-full items-center justify-center"
                   >
-                    
                     <motion.img
                       src="/ebook4.webp"
                       alt="Renn Hidden Story"
@@ -199,7 +212,6 @@ export default function ProductPage() {
                       className="absolute z-10 h-[74%] w-[56%] object-contain drop-shadow-[0_20px_35px_rgba(0,0,0,0.75)] sm:h-[80%] sm:w-[60%]"
                     />
 
-                    
                     <motion.img
                       src="/audio1.webp"
                       alt="Audiobook"
@@ -209,7 +221,6 @@ export default function ProductPage() {
                       className="absolute z-10 h-[74%] w-[56%] object-contain drop-shadow-[0_20px_35px_rgba(0,0,0,0.75)] sm:h-[80%] sm:w-[60%]"
                     />
 
-                 
                     <motion.img
                       src="/ebook2.webp"
                       alt="Reality Before The Script"
@@ -236,7 +247,6 @@ export default function ProductPage() {
           </motion.div>
         </div>
 
-      
         <motion.div
           initial={{ opacity: 0, y: 25 }}
           animate={{ opacity: 1, y: 0 }}
@@ -382,17 +392,15 @@ export default function ProductPage() {
           </div>
 
           <div className="mt-6 flex justify-center sm:mt-8">
-            <a
-              href={selectedEdition.checkoutUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              type="button"
+              onClick={() => setIsCheckoutOpen(true)}
               className="inline-flex min-h-[50px] w-full items-center justify-center border border-[#c8b89a]/50 bg-[#c8b89a] px-6 py-3.5 text-[9px] font-medium uppercase tracking-[0.2em] text-[#0b0b0a] transition-all duration-300 hover:border-[#eeeae2] hover:bg-[#eeeae2] sm:min-h-[56px] sm:w-auto sm:min-w-[280px] sm:px-8 sm:py-4 sm:text-[10px] sm:tracking-[0.25em]"
             >
               Get Instant Access — ${selectedEdition.price.toFixed(2)}
-            </a>
+            </button>
           </div>
 
-   
           <div className="mt-5 grid grid-cols-3 border-y border-white/[0.07] sm:mt-7">
             <div className="flex flex-col items-center px-2 py-3.5 text-center sm:py-5">
               <Lock
@@ -443,7 +451,6 @@ export default function ProductPage() {
           </div>
         </motion.div>
 
-     
         <motion.section
           initial={{ opacity: 0, y: 35 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -473,7 +480,6 @@ export default function ProductPage() {
           </div>
 
           <div className="grid gap-3 lg:grid-cols-12">
-       
             <motion.div
               initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
@@ -507,7 +513,6 @@ export default function ProductPage() {
               </div>
             </motion.div>
 
-      
             <div className="grid gap-3 lg:col-span-5">
               <motion.div
                 initial={{ opacity: 0, y: 25 }}
@@ -596,7 +601,6 @@ export default function ProductPage() {
             </div>
           </div>
 
-  
           <motion.div
             initial={{ opacity: 0, y: 25 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -653,6 +657,102 @@ export default function ProductPage() {
           </motion.div>
         </motion.section>
       </div>
+
+     
+      <AnimatePresence>
+        {isCheckoutOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm sm:p-6"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) {
+                setIsCheckoutOpen(false);
+              }
+            }}
+            role="presentation"
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 18, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.98 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Secure Gumroad checkout"
+             className="relative flex max-h-[95vh] w-full max-w-[850px] flex-col overflow-hidden border border-[#a89577]/30 bg-[#11110f] shadow-[0_25px_100px_rgba(0,0,0,0.7)]"
+            >
+              <div className="flex shrink-0 items-center justify-between border-b border-white/[0.08] px-4 py-4 sm:px-6">
+                <div className="flex items-center gap-2.5">
+                  <Lock
+                    size={13}
+                    strokeWidth={1.5}
+                    className="text-[#c8b89a]"
+                  />
+                  <span className="text-[9px] font-medium uppercase tracking-[0.22em] text-[#c8b89a] sm:text-[10px]">
+                    Secure Gumroad Checkout
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setIsCheckoutOpen(false)}
+                  aria-label="Close checkout"
+                  className="flex h-8 w-8 items-center justify-center border border-white/10 text-[#918c82] transition-colors hover:border-[#a89577]/50 hover:text-[#eeeae2]"
+                >
+                  <span className="text-xl leading-none">×</span>
+                </button>
+              </div>
+
+              <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/[0.06] px-4 py-3 sm:px-6">
+                <div className="min-w-0">
+                  <p className="truncate text-[11px] text-[#eeeae2]">
+                    {selectedEdition.name}
+                  </p>
+                  <p className="mt-1 text-[9px] uppercase tracking-[0.12em] text-[#77736b]">
+                    ${selectedEdition.price.toFixed(2)} USD · One-time payment
+                  </p>
+                </div>
+
+                <a
+                  href={`${selectedEdition.checkoutUrl}?wanted=true`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="shrink-0 text-[8px] uppercase tracking-[0.12em] text-[#c8b89a] underline underline-offset-4 transition-colors hover:text-[#eeeae2] sm:text-[9px]"
+                >
+                  Open in new tab
+                </a>
+              </div>
+
+             <div className="min-h-[520px] flex-1 bg-white sm:min-h-[680px]">
+                <iframe
+                  key={selectedEdition.id}
+                  src={`${selectedEdition.checkoutUrl}?overlay=true&wanted=true`}
+                  title={`Checkout for ${selectedEdition.name}`}
+                  className="h-full min-h-[520px] w-full border-0 sm:min-h-[680px]"
+                  allow="payment"
+                />
+              </div>
+
+              <div className="shrink-0 border-t border-white/[0.08] px-4 py-3 text-center sm:px-6">
+                <p className="text-[9px] text-[#77736b]">
+                  Checkout taking too long?{" "}
+                  <a
+                    href={`${selectedEdition.checkoutUrl}?wanted=true`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#c8b89a] underline underline-offset-4 hover:text-[#eeeae2]"
+                  >
+                    Open securely in a new tab
+                  </a>
+                </p>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </main>
   );
 }
