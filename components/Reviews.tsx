@@ -1,41 +1,27 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { ArrowUpRight, Quote, Star } from "lucide-react";
+import { useState } from "react";
+import Image from "next/image";
+import { motion, AnimatePresence } from "framer-motion";
+import { ArrowUpRight, X, Plus } from "lucide-react";
 
 const reviews = [
-  {
-    quote:
-      "I finished this book with more questions than answers. And somehow, that was exactly what I needed.",
-    name: "Michael R.",
-    role: "Verified Reader",
-  },
-  {
-    quote:
-      "It made me question ideas I had accepted for years without ever asking where they came from.",
-    name: "Daniel K.",
-    role: "Reader",
-  },
-  {
-    quote:
-      "Some books give you information. This one changes the way you look at the information you already have.",
-    name: "James W.",
-    role: "Verified Reader",
-  },
-  {
-    quote:
-      "I had to put it down several times just to think about what I had read.",
-    name: "Ethan M.",
-    role: "Reader",
-  },
+  { id: 1, image: "/review1.webp", featured: true },
+  { id: 2, image: "/review2.webp" },
+  { id: 3, image: "/review3.webp" },
+  { id: 4, image: "/review4.webp" },
+  { id: 5, image: "/review5.webp" },
 ];
 
 export default function Reviews() {
+  const [activeReview, setActiveReview] = useState<number | null>(null);
+
   return (
     <section
       id="reviews"
       className="relative overflow-hidden bg-[#eeeae2] text-[#0b0b0a]"
     >
+    
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute right-[-180px] top-[10%] h-[500px] w-[500px] rounded-full bg-[#a89577]/[0.10] blur-[150px]" />
 
@@ -50,6 +36,8 @@ export default function Reviews() {
       </div>
 
       <div className="relative mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-28 lg:px-16 lg:py-36">
+
+     
         <div className="mb-16 grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-end lg:gap-20">
           <div>
             <div className="mb-6 flex items-center gap-3">
@@ -76,102 +64,120 @@ export default function Reviews() {
             </p>
 
             <div className="mt-6 flex items-center gap-3">
-              <div className="flex gap-1">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <Star
-                    key={star}
-                    size={11}
-                    fill="currentColor"
-                    strokeWidth={0}
-                    className="text-[#a89577]"
-                  />
-                ))}
-              </div>
+              <span className="h-px w-8 bg-[#a89577]" />
 
               <span className="text-[9px] uppercase tracking-[0.25em] text-[#817b72]">
-                Reader reactions
+                Real words. Real readers.
               </span>
             </div>
           </div>
         </div>
 
+       
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 35 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 0.8 }}
-          className="relative border-y border-[#0b0b0a]/10 py-12 sm:py-16 lg:py-20"
+          className="border-y border-[#0b0b0a]/10 py-10 sm:py-14 lg:py-16"
         >
-          <Quote
-            size={42}
-            strokeWidth={0.7}
-            className="absolute left-0 top-8 text-[#a89577]/50 sm:left-2 sm:top-10"
-          />
+          <div className="mb-9 flex items-center justify-between">
+            <div>
+              <p className="text-[9px] uppercase tracking-[0.3em] text-[#91897d]">
+                The reader&apos;s perspective
+              </p>
 
-          <div className="mx-auto max-w-5xl px-8 text-center sm:px-12">
-            <p className="font-serif text-[28px] leading-[1.2] tracking-[-0.025em] text-[#181714] sm:text-[37px] md:text-[44px] lg:text-[52px]">
-              &ldquo;{reviews[0].quote}&rdquo;
-            </p>
+              <h3 className="mt-2 font-serif text-2xl tracking-tight text-[#24221d] sm:text-3xl">
+                In their own words.
+              </h3>
+            </div>
 
-            <div className="mt-9 flex flex-col items-center gap-2">
-              <span className="text-[10px] font-medium uppercase tracking-[0.28em] text-[#27251f]">
-                {reviews[0].name}
-              </span>
+            <span className="font-serif text-sm text-[#a89577]">
+              01 — 05
+            </span>
+          </div>
 
-              <span className="text-[8px] uppercase tracking-[0.3em] text-[#91897d]">
-                {reviews[0].role}
-              </span>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-12 md:gap-6">
+
+      
+            <motion.button
+              type="button"
+              onClick={() => setActiveReview(1)}
+              whileHover={{ y: -5 }}
+              transition={{ duration: 0.3 }}
+              className="group relative overflow-hidden border border-[#a89577]/25 bg-white/60 p-3 text-left md:col-span-7"
+            >
+              <div className="relative overflow-hidden bg-[#e5e0d6]">
+                <Image
+                  src={reviews[0].image}
+                  alt="Reader review 1"
+                  width={1200}
+                  height={900}
+                  className="h-auto w-full object-contain transition-transform duration-700 group-hover:scale-[1.025]"
+                  priority
+                />
+
+                <div className="pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-500 group-hover:bg-black/[0.03]" />
+              </div>
+
+              <div className="flex items-center justify-between px-2 pb-1 pt-4">
+                <span className="text-[9px] uppercase tracking-[0.25em] text-[#81796d]">
+                  Reader impression
+                </span>
+
+                <span className="flex items-center gap-2 text-[9px] uppercase tracking-[0.2em] text-[#a89577]">
+                  View review
+                  <ArrowUpRight size={13} />
+                </span>
+              </div>
+            </motion.button>
+
+  
+            <div className="grid grid-cols-2 gap-4 md:col-span-5 md:gap-5">
+              {reviews.slice(1).map((review, index) => (
+                <motion.button
+                  key={review.id}
+                  type="button"
+                  onClick={() => setActiveReview(review.id)}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{
+                    duration: 0.6,
+                    delay: index * 0.1,
+                  }}
+                  whileHover={{ y: -5 }}
+                  className="group relative flex flex-col overflow-hidden border border-[#a89577]/20 bg-white/60 p-2 text-left sm:p-3"
+                >
+                  <div className="relative w-full overflow-hidden bg-[#e5e0d6]">
+                    <Image
+                      src={review.image}
+                      alt={`Reader review ${review.id}`}
+                      width={800}
+                      height={900}
+                      className="h-auto w-full object-contain transition-transform duration-700 group-hover:scale-[1.04]"
+                    />
+
+                    <div className="pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-500 group-hover:bg-black/[0.03]" />
+                  </div>
+
+                  <div className="flex items-center justify-between px-1 pt-3">
+                    <span className="font-serif text-sm text-[#a89577]">
+                      0{review.id}
+                    </span>
+
+                    <Plus
+                      size={14}
+                      strokeWidth={1}
+                      className="text-[#a89577] transition-transform duration-300 group-hover:rotate-90"
+                    />
+                  </div>
+                </motion.button>
+              ))}
             </div>
           </div>
         </motion.div>
 
-        <div className="grid border-b border-[#0b0b0a]/10 md:grid-cols-3">
-          {reviews.slice(1).map((review, index) => (
-            <motion.article
-              key={review.name}
-              initial={{ opacity: 0, y: 25 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{
-                duration: 0.6,
-                delay: index * 0.1,
-              }}
-              className="group border-b border-[#0b0b0a]/10 py-9 md:border-b-0 md:border-r md:px-8 md:py-12 md:first:pl-0 md:last:border-r-0 md:last:pr-0"
-            >
-              <div className="mb-6 flex items-center justify-between">
-                <span className="font-serif text-xl text-[#a89577]">
-                  0{index + 2}
-                </span>
-
-                <div className="flex gap-1 opacity-60 transition-opacity duration-300 group-hover:opacity-100">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <Star
-                      key={star}
-                      size={9}
-                      fill="currentColor"
-                      strokeWidth={0}
-                      className="text-[#a89577]"
-                    />
-                  ))}
-                </div>
-              </div>
-
-              <p className="font-serif text-[21px] leading-[1.3] tracking-[-0.015em] text-[#26241f]">
-                &ldquo;{review.quote}&rdquo;
-              </p>
-
-              <div className="mt-7">
-                <p className="text-[9px] font-medium uppercase tracking-[0.25em] text-[#39362f]">
-                  {review.name}
-                </p>
-
-                <p className="mt-1 text-[8px] uppercase tracking-[0.28em] text-[#91897d]">
-                  {review.role}
-                </p>
-              </div>
-            </motion.article>
-          ))}
-        </div>
 
         <div className="flex flex-col gap-6 pt-12 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -182,7 +188,9 @@ export default function Reviews() {
             <p className="max-w-xl font-serif text-[24px] leading-[1.2] text-[#24221d] sm:text-[29px]">
               Some books end when you close them.
               <br />
-              <span className="text-[#a89577]">This one might not.</span>
+              <span className="text-[#a89577]">
+                This one might not.
+              </span>
             </p>
           </div>
 
@@ -195,6 +203,48 @@ export default function Reviews() {
           </motion.div>
         </div>
       </div>
+
+      <AnimatePresence>
+        {activeReview !== null && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setActiveReview(null)}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0b0b0a]/90 p-5 backdrop-blur-md sm:p-10"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 15 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 15 }}
+              transition={{ duration: 0.3 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative flex max-h-[90vh] max-w-4xl items-center justify-center"
+            >
+              <Image
+                src={reviews[activeReview - 1].image}
+                alt={`Reader review ${activeReview}`}
+                width={1400}
+                height={1400}
+                className="max-h-[85vh] w-auto max-w-full object-contain shadow-2xl"
+              />
+
+              <button
+                type="button"
+                onClick={() => setActiveReview(null)}
+                aria-label="Close review"
+                className="absolute -right-2 -top-12 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:bg-white/10 sm:-right-12 sm:top-0"
+              >
+                <X size={18} />
+              </button>
+
+              <span className="absolute -bottom-9 left-0 text-[9px] uppercase tracking-[0.3em] text-white/50">
+                Reader review — 0{activeReview} / 05
+              </span>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
