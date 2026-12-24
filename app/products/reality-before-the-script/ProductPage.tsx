@@ -4,7 +4,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUpRight, Check, Eye, Lock, Sparkles } from "lucide-react";
-import { CreemCheckoutInline } from "@creem_io/react";
 
 const EDITIONS = [
   {
@@ -45,25 +44,35 @@ const particles = [
   { left: "54%", top: "88%", delay: 2 },
 ];
 
+const EDITION_API_KEYS: Record<string, string> = {
+  single: "ebook",
+  bundle: "complete",
+  audio: "audio",
+};
+
 export default function ProductPage() {
   const [viewers, setViewers] = useState(24);
   const [selectedEdition, setSelectedEdition] = useState(EDITIONS[0]);
-  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
-  const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
-
-  const EDITION_API_KEYS: Record<string, string> = {
-    single: "ebook",
-    bundle: "complete",
-    audio: "audio",
+  
+useEffect(() => {
+  const resetCheckout = () => {
+    setCheckoutLoading(false);
   };
 
+  window.addEventListener("pageshow", resetCheckout);
+
+  return () => {
+    window.removeEventListener("pageshow", resetCheckout);
+  };
+}, []);
+
   const openCheckout = async () => {
-    setIsCheckoutOpen(true);
-    setCheckoutUrl(null);
-    setCheckoutError(null);
+    if (checkoutLoading) return;
+
     setCheckoutLoading(true);
+    setCheckoutError(null);
 
     try {
       const response = await fetch("/api/checkout", {
@@ -79,28 +88,28 @@ export default function ProductPage() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Unable to initialize checkout.");
+        throw new Error(
+          data.error || "Unable to initialize checkout."
+        );
       }
 
-      if (typeof data.checkoutUrl !== "string") {
+      if (
+        typeof data.checkoutUrl !== "string" ||
+        !data.checkoutUrl.startsWith("https://")
+      ) {
         throw new Error("Invalid checkout URL received.");
       }
 
-     const isMobile = window.matchMedia("(max-width: 640px)").matches;
-
-if (isMobile) {
-  window.location.assign(data.checkoutUrl);
-  return;
-}
-
-setCheckoutUrl(data.checkoutUrl);
+      window.location.assign(data.checkoutUrl);
     } catch (error) {
+      console.error("Checkout error:", error);
+
       setCheckoutError(
         error instanceof Error
           ? error.message
           : "Something went wrong while loading checkout."
       );
-    } finally {
+
       setCheckoutLoading(false);
     }
   };
@@ -122,24 +131,6 @@ setCheckoutUrl(data.checkoutUrl);
 
     return () => clearInterval(interval);
   }, []);
-
-  useEffect(() => {
-    if (!isCheckoutOpen) return;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsCheckoutOpen(false);
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isCheckoutOpen]);
 
   return (
     <main className="relative min-h-screen overflow-x-clip bg-[#0b0b0a] text-[#eeeae2]">
@@ -448,11 +439,23 @@ setCheckoutUrl(data.checkoutUrl);
             <button
               type="button"
               onClick={openCheckout}
-              className="inline-flex min-h-[50px] w-full items-center justify-center border border-[#c8b89a]/50 bg-[#c8b89a] px-6 py-3.5 text-[9px] font-medium uppercase tracking-[0.2em] text-[#0b0b0a] transition-all duration-300 hover:border-[#eeeae2] hover:bg-[#eeeae2] sm:min-h-[56px] sm:w-auto sm:min-w-[280px] sm:px-8 sm:py-4 sm:text-[10px] sm:tracking-[0.25em]"
+              disabled={checkoutLoading}
+              className="inline-flex min-h-[50px] w-full items-center justify-center border border-[#c8b89a]/50 bg-[#c8b89a] px-6 py-3.5 text-[9px] font-medium uppercase tracking-[0.2em] text-[#0b0b0a] transition-all duration-300 hover:border-[#eeeae2] hover:bg-[#eeeae2] disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-[56px] sm:w-auto sm:min-w-[280px] sm:px-8 sm:py-4 sm:text-[10px] sm:tracking-[0.25em]"
             >
-              Get Instant Access — ${selectedEdition.price.toFixed(2)}
+              {checkoutLoading
+                ? "Preparing Secure Checkout..."
+                : `Get Instant Access — $${selectedEdition.price.toFixed(2)}`}
             </button>
           </div>
+
+          {checkoutError && (
+            <p
+              role="alert"
+              className="mt-4 text-center text-xs text-red-400"
+            >
+              {checkoutError}
+            </p>
+          )}
 
           <div className="mt-5 grid grid-cols-3 border-y border-white/[0.07] sm:mt-7">
             <div className="flex flex-col items-center px-2 py-3.5 text-center sm:py-5">
@@ -710,172 +713,6 @@ setCheckoutUrl(data.checkoutUrl);
           </motion.div>
         </motion.section>
       </div>
-
-      <AnimatePresence>
-        {isCheckoutOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm sm:p-6"
-            onMouseDown={(event) => {
-              if (event.target === event.currentTarget) {
-                setIsCheckoutOpen(false);
-              }
-            }}
-            role="presentation"
-          >
-            <motion.div
-              initial={{ opacity: 0, y: 18, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 12, scale: 0.98 }}
-              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              role="dialog"
-              aria-modal="true"
-              aria-label="Secure Creem checkout"
-              className="relative flex max-h-[94dvh] w-full min-w-0 max-w-[620px] flex-col overflow-hidden border border-[#a89577]/30 bg-[#11110f] shadow-[0_25px_100px_rgba(0,0,0,0.7)]"
-            >
-              {/* Header */}
-              <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-5 sm:px-7">
-                <div className="flex items-center gap-2.5">
-                  <Lock
-                    size={14}
-                    strokeWidth={1.5}
-                    className="text-[#c8b89a]"
-                  />
-                  <span className="text-[9px] font-medium uppercase tracking-[0.22em] text-[#c8b89a] sm:text-[10px]">
-                    Secure Creem Checkout
-                  </span>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setIsCheckoutOpen(false)}
-                  aria-label="Close checkout"
-                  className="flex h-8 w-8 items-center justify-center border border-white/10 text-[#918c82] transition-colors hover:border-[#a89577]/50 hover:text-[#eeeae2]"
-                >
-                  <span className="text-xl leading-none">×</span>
-                </button>
-              </div>
-
-              {/* Selected product */}
-              <div className="min-h-0 min-w-0 overflow-x-hidden overflow-y-auto px-3 py-5 sm:px-8 sm:py-9">
-                <div className="flex items-center gap-5">
-                  <div className="flex h-28 w-20 shrink-0 items-center justify-center border border-[#a89577]/20 bg-[#0b0b0a] p-2">
-                    <img
-                      src={selectedEdition.image}
-                      alt={selectedEdition.name}
-                      className="h-full w-full object-contain"
-                    />
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[8px] uppercase tracking-[0.3em] text-[#a89577]">
-                      Your selected edition
-                    </p>
-
-                    <h2 className="mt-2 font-serif text-xl leading-tight text-[#eeeae2] sm:text-2xl">
-                      {selectedEdition.name}
-                    </h2>
-
-                    <p className="mt-2 text-[10px] leading-relaxed text-[#77736b]">
-                      {selectedEdition.description}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-7 border-y border-white/[0.08] py-5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[9px] uppercase tracking-[0.2em] text-[#77736b]">
-                      Original price
-                    </span>
-                    <span className="font-serif text-sm text-[#68645d] line-through">
-                      ${selectedEdition.originalPrice.toFixed(2)}
-                    </span>
-                  </div>
-
-                  <div className="mt-3 flex items-center justify-between">
-                    <span className="text-[9px] uppercase tracking-[0.2em] text-[#c8b89a]">
-                      Total
-                    </span>
-                    <span className="font-serif text-3xl text-[#eeeae2]">
-                      ${selectedEdition.price.toFixed(2)}
-                      <span className="ml-2 text-[9px] uppercase tracking-[0.2em] text-[#77736b]">
-                        USD
-                      </span>
-                    </span>
-                  </div>
-                </div>
-
-                <div className="mt-6 flex items-center gap-3 border border-[#a89577]/15 bg-[#a89577]/[0.04] p-4">
-                  <Lock
-                    size={15}
-                    strokeWidth={1.5}
-                    className="shrink-0 text-[#c8b89a]"
-                  />
-                  <p className="text-[10px] leading-relaxed text-[#918c82]">
-                    Complete your purchase securely using the embedded Creem checkout below.
-                  </p>
-                </div>
-
-                <div className="mt-7 min-h-[520px] w-full min-w-0 overflow-hidden border border-[#a89577]/15 bg-[#11110f] [&_iframe]:!block [&_iframe]:!h-[820px] [&_iframe]:!w-full [&_iframe]:!max-w-full">
-                  {checkoutLoading && (
-                    <div className="flex min-h-[520px] flex-col items-center justify-center">
-                      <div className="h-8 w-8 animate-spin rounded-full border border-[#a89577]/20 border-t-[#c8b89a]" />
-                      <p className="mt-5 text-[9px] uppercase tracking-[0.25em] text-[#a89577]">
-                        Preparing secure checkout
-                      </p>
-                    </div>
-                  )}
-
-                  {checkoutError && !checkoutLoading && (
-                    <div className="flex min-h-[520px] flex-col items-center justify-center px-6 text-center">
-                      <p className="text-sm text-[#eeeae2]">
-                        Unable to load checkout
-                      </p>
-                      <p className="mt-2 text-xs text-[#918c82]">
-                        {checkoutError}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={openCheckout}
-                        className="mt-6 border border-[#a89577]/40 px-6 py-3 text-[9px] uppercase tracking-[0.2em] text-[#c8b89a] transition-colors hover:bg-[#a89577]/10"
-                      >
-                        Try Again
-                      </button>
-                    </div>
-                  )}
-
-                  {checkoutUrl && !checkoutLoading && (
-                    <div className="w-full min-w-0 [&>div]:!w-full [&_iframe]:!block [&_iframe]:!w-full [&_iframe]:!max-w-full">
-                      <CreemCheckoutInline
-                        key={checkoutUrl}
-                        checkoutUrl={checkoutUrl}
-                        theme="dark"
-                        locale="en-US"
-                        style={{
-                          width: "100%",
-                          maxWidth: "100%",
-                          height: 820,
-                          display: "block",
-                        }}
-                      />
-                    </div>
-                  )}
-                </div>
-
-                <div className="mt-5 flex items-center justify-center gap-2">
-                  <Check size={12} className="text-[#a89577]" />
-                  <span className="text-[8px] uppercase tracking-[0.2em] text-[#68645d]">
-                    Secure payment · One-time purchase
-                  </span>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </main>
   );
 }
