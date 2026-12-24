@@ -1,8 +1,10 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUpRight, Check, Eye, Lock, Sparkles } from "lucide-react";
+import { CreemCheckoutInline } from "@creem_io/react";
 
 const EDITIONS = [
   {
@@ -11,7 +13,6 @@ const EDITIONS = [
     description: "Digital Edition · Delivered instantly",
     price: 19.99,
     originalPrice: 40,
-    checkoutUrl: "https://westonrenn.gumroad.com/l/fctjs",
     image: "/ebook2.webp",
   },
   {
@@ -20,7 +21,6 @@ const EDITIONS = [
     description: "Book + Hidden Story + Audiobook",
     price: 26.99,
     originalPrice: 50,
-    checkoutUrl: "https://westonrenn.gumroad.com/l/mbotl",
     image: "/ebook4.webp",
     badge: "Most Popular",
   },
@@ -30,7 +30,6 @@ const EDITIONS = [
     description: "Audio Edition · Listen anytime, anywhere",
     price: 21.99,
     originalPrice: 40,
-    checkoutUrl: "https://westonrenn.gumroad.com/l/xkktd",
     image: "/audio1.webp",
   },
 ];
@@ -50,6 +49,61 @@ export default function ProductPage() {
   const [viewers, setViewers] = useState(24);
   const [selectedEdition, setSelectedEdition] = useState(EDITIONS[0]);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+
+  const EDITION_API_KEYS: Record<string, string> = {
+    single: "ebook",
+    bundle: "complete",
+    audio: "audio",
+  };
+
+  const openCheckout = async () => {
+    setIsCheckoutOpen(true);
+    setCheckoutUrl(null);
+    setCheckoutError(null);
+    setCheckoutLoading(true);
+
+    try {
+      const response = await fetch("/api/checkout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          edition: EDITION_API_KEYS[selectedEdition.id],
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to initialize checkout.");
+      }
+
+      if (typeof data.checkoutUrl !== "string") {
+        throw new Error("Invalid checkout URL received.");
+      }
+
+     const isMobile = window.matchMedia("(max-width: 640px)").matches;
+
+if (isMobile) {
+  window.location.assign(data.checkoutUrl);
+  return;
+}
+
+setCheckoutUrl(data.checkoutUrl);
+    } catch (error) {
+      setCheckoutError(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong while loading checkout."
+      );
+    } finally {
+      setCheckoutLoading(false);
+    }
+  };
 
   useEffect(() => {
     EDITIONS.forEach((ed) => {
@@ -69,7 +123,6 @@ export default function ProductPage() {
     return () => clearInterval(interval);
   }, []);
 
-  
   useEffect(() => {
     if (!isCheckoutOpen) return;
 
@@ -394,7 +447,7 @@ export default function ProductPage() {
           <div className="mt-6 flex justify-center sm:mt-8">
             <button
               type="button"
-              onClick={() => setIsCheckoutOpen(true)}
+              onClick={openCheckout}
               className="inline-flex min-h-[50px] w-full items-center justify-center border border-[#c8b89a]/50 bg-[#c8b89a] px-6 py-3.5 text-[9px] font-medium uppercase tracking-[0.2em] text-[#0b0b0a] transition-all duration-300 hover:border-[#eeeae2] hover:bg-[#eeeae2] sm:min-h-[56px] sm:w-auto sm:min-w-[280px] sm:px-8 sm:py-4 sm:text-[10px] sm:tracking-[0.25em]"
             >
               Get Instant Access — ${selectedEdition.price.toFixed(2)}
@@ -658,7 +711,6 @@ export default function ProductPage() {
         </motion.section>
       </div>
 
-     
       <AnimatePresence>
         {isCheckoutOpen && (
           <motion.div
@@ -681,18 +733,19 @@ export default function ProductPage() {
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
               role="dialog"
               aria-modal="true"
-              aria-label="Secure Gumroad checkout"
-             className="relative flex max-h-[95vh] w-full max-w-[850px] flex-col overflow-hidden border border-[#a89577]/30 bg-[#11110f] shadow-[0_25px_100px_rgba(0,0,0,0.7)]"
+              aria-label="Secure Creem checkout"
+              className="relative flex max-h-[94dvh] w-full min-w-0 max-w-[620px] flex-col overflow-hidden border border-[#a89577]/30 bg-[#11110f] shadow-[0_25px_100px_rgba(0,0,0,0.7)]"
             >
-              <div className="flex shrink-0 items-center justify-between border-b border-white/[0.08] px-4 py-4 sm:px-6">
+              {/* Header */}
+              <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-5 sm:px-7">
                 <div className="flex items-center gap-2.5">
                   <Lock
-                    size={13}
+                    size={14}
                     strokeWidth={1.5}
                     className="text-[#c8b89a]"
                   />
                   <span className="text-[9px] font-medium uppercase tracking-[0.22em] text-[#c8b89a] sm:text-[10px]">
-                    Secure Gumroad Checkout
+                    Secure Creem Checkout
                   </span>
                 </div>
 
@@ -706,48 +759,118 @@ export default function ProductPage() {
                 </button>
               </div>
 
-              <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/[0.06] px-4 py-3 sm:px-6">
-                <div className="min-w-0">
-                  <p className="truncate text-[11px] text-[#eeeae2]">
-                    {selectedEdition.name}
-                  </p>
-                  <p className="mt-1 text-[9px] uppercase tracking-[0.12em] text-[#77736b]">
-                    ${selectedEdition.price.toFixed(2)} USD · One-time payment
+              {/* Selected product */}
+              <div className="min-h-0 min-w-0 overflow-x-hidden overflow-y-auto px-3 py-5 sm:px-8 sm:py-9">
+                <div className="flex items-center gap-5">
+                  <div className="flex h-28 w-20 shrink-0 items-center justify-center border border-[#a89577]/20 bg-[#0b0b0a] p-2">
+                    <img
+                      src={selectedEdition.image}
+                      alt={selectedEdition.name}
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[8px] uppercase tracking-[0.3em] text-[#a89577]">
+                      Your selected edition
+                    </p>
+
+                    <h2 className="mt-2 font-serif text-xl leading-tight text-[#eeeae2] sm:text-2xl">
+                      {selectedEdition.name}
+                    </h2>
+
+                    <p className="mt-2 text-[10px] leading-relaxed text-[#77736b]">
+                      {selectedEdition.description}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-7 border-y border-white/[0.08] py-5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[9px] uppercase tracking-[0.2em] text-[#77736b]">
+                      Original price
+                    </span>
+                    <span className="font-serif text-sm text-[#68645d] line-through">
+                      ${selectedEdition.originalPrice.toFixed(2)}
+                    </span>
+                  </div>
+
+                  <div className="mt-3 flex items-center justify-between">
+                    <span className="text-[9px] uppercase tracking-[0.2em] text-[#c8b89a]">
+                      Total
+                    </span>
+                    <span className="font-serif text-3xl text-[#eeeae2]">
+                      ${selectedEdition.price.toFixed(2)}
+                      <span className="ml-2 text-[9px] uppercase tracking-[0.2em] text-[#77736b]">
+                        USD
+                      </span>
+                    </span>
+                  </div>
+                </div>
+
+                <div className="mt-6 flex items-center gap-3 border border-[#a89577]/15 bg-[#a89577]/[0.04] p-4">
+                  <Lock
+                    size={15}
+                    strokeWidth={1.5}
+                    className="shrink-0 text-[#c8b89a]"
+                  />
+                  <p className="text-[10px] leading-relaxed text-[#918c82]">
+                    Complete your purchase securely using the embedded Creem checkout below.
                   </p>
                 </div>
 
-                <a
-                  href={`${selectedEdition.checkoutUrl}?wanted=true`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="shrink-0 text-[8px] uppercase tracking-[0.12em] text-[#c8b89a] underline underline-offset-4 transition-colors hover:text-[#eeeae2] sm:text-[9px]"
-                >
-                  Open in new tab
-                </a>
-              </div>
+                <div className="mt-7 min-h-[520px] w-full min-w-0 overflow-hidden border border-[#a89577]/15 bg-[#11110f] [&_iframe]:!block [&_iframe]:!h-[820px] [&_iframe]:!w-full [&_iframe]:!max-w-full">
+                  {checkoutLoading && (
+                    <div className="flex min-h-[520px] flex-col items-center justify-center">
+                      <div className="h-8 w-8 animate-spin rounded-full border border-[#a89577]/20 border-t-[#c8b89a]" />
+                      <p className="mt-5 text-[9px] uppercase tracking-[0.25em] text-[#a89577]">
+                        Preparing secure checkout
+                      </p>
+                    </div>
+                  )}
 
-             <div className="min-h-[520px] flex-1 bg-white sm:min-h-[680px]">
-                <iframe
-                  key={selectedEdition.id}
-                  src={`${selectedEdition.checkoutUrl}?overlay=true&wanted=true`}
-                  title={`Checkout for ${selectedEdition.name}`}
-                  className="h-full min-h-[520px] w-full border-0 sm:min-h-[680px]"
-                  allow="payment"
-                />
-              </div>
+                  {checkoutError && !checkoutLoading && (
+                    <div className="flex min-h-[520px] flex-col items-center justify-center px-6 text-center">
+                      <p className="text-sm text-[#eeeae2]">
+                        Unable to load checkout
+                      </p>
+                      <p className="mt-2 text-xs text-[#918c82]">
+                        {checkoutError}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={openCheckout}
+                        className="mt-6 border border-[#a89577]/40 px-6 py-3 text-[9px] uppercase tracking-[0.2em] text-[#c8b89a] transition-colors hover:bg-[#a89577]/10"
+                      >
+                        Try Again
+                      </button>
+                    </div>
+                  )}
 
-              <div className="shrink-0 border-t border-white/[0.08] px-4 py-3 text-center sm:px-6">
-                <p className="text-[9px] text-[#77736b]">
-                  Checkout taking too long?{" "}
-                  <a
-                    href={`${selectedEdition.checkoutUrl}?wanted=true`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#c8b89a] underline underline-offset-4 hover:text-[#eeeae2]"
-                  >
-                    Open securely in a new tab
-                  </a>
-                </p>
+                  {checkoutUrl && !checkoutLoading && (
+                    <div className="w-full min-w-0 [&>div]:!w-full [&_iframe]:!block [&_iframe]:!w-full [&_iframe]:!max-w-full">
+                      <CreemCheckoutInline
+                        key={checkoutUrl}
+                        checkoutUrl={checkoutUrl}
+                        theme="dark"
+                        locale="en-US"
+                        style={{
+                          width: "100%",
+                          maxWidth: "100%",
+                          height: 820,
+                          display: "block",
+                        }}
+                      />
+                    </div>
+                  )}
+                </div>
+
+                <div className="mt-5 flex items-center justify-center gap-2">
+                  <Check size={12} className="text-[#a89577]" />
+                  <span className="text-[8px] uppercase tracking-[0.2em] text-[#68645d]">
+                    Secure payment · One-time purchase
+                  </span>
+                </div>
               </div>
             </motion.div>
           </motion.div>

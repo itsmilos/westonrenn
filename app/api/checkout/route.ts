@@ -1,40 +1,87 @@
 
-import { createPolar } from "@polar-sh/sdk/2026-10";
 import { NextResponse } from "next/server";
 
-export const runtime = "nodejs";
+const PRODUCT_IDS = {
+  complete: "prod_4VjciAVLgZixHtkADeN0ed",
+  audio: "prod_5Os7OB7hPaTzOgGRMNCHUh",
+  ebook: "prod_3kVXk8r6qwIApymQHjABCh",
+} as const;
 
-export async function POST() {
+type Edition = keyof typeof PRODUCT_IDS;
+
+export async function POST(request: Request) {
   try {
-    const accessToken = process.env.POLAR_ACCESS_TOKEN;
-    const productId = process.env.POLAR_PRODUCT_ID;
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+    const apiKey = process.env.CREEM_API_KEY;
 
-    if (!accessToken || !productId || !siteUrl) {
+    if (!apiKey) {
+      console.error("CREEM_API_KEY is missing.");
+
       return NextResponse.json(
-        { error: "Missing Polar configuration" },
+        { error: "Payment service is not configured." },
         { status: 500 }
       );
     }
 
-   
-const polar = createPolar({
-  accessToken: process.env.POLAR_ACCESS_TOKEN!,
-}); 
-    const origin = new URL(siteUrl).origin;
+    const body = await request.json();
+    const edition = body.edition;
 
-    const checkout = await polar.checkouts.create({
-      products: [productId],
-      success_url: `${origin}/success?checkout_id={CHECKOUT_ID}`,
-      embed_origin: origin,
+    if (
+      typeof edition !== "string" ||
+      !Object.prototype.hasOwnProperty.call(PRODUCT_IDS, edition)
+    ) {
+      return NextResponse.json(
+        { error: "Invalid product edition." },
+        { status: 400 }
+      );
+    }
+
+    const productId = PRODUCT_IDS[edition as Edition];
+
+    const creemResponse = await fetch(
+      "https://api.creem.io/v1/checkouts",
+      {
+        method: "POST",
+        headers: {
+          "x-api-key": apiKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          product_id: productId,
+          units: 1,
+          request_id: crypto.randomUUID(),
+        }),
+        cache: "no-store",
+      }
+    );
+
+    const data = await creemResponse.json();
+
+    if (!creemResponse.ok) {
+      console.error("Creem API error:", data);
+
+      return NextResponse.json(
+        { error: "Unable to create checkout session." },
+        { status: 502 }
+      );
+    }
+
+    if (typeof data.checkout_url !== "string") {
+      console.error("Invalid Creem checkout response:", data);
+
+      return NextResponse.json(
+        { error: "Invalid checkout response." },
+        { status: 502 }
+      );
+    }
+
+    return NextResponse.json({
+      checkoutUrl: data.checkout_url,
     });
-
-    return NextResponse.json({ url: checkout.url });
   } catch (error) {
-    console.error("Polar checkout error:", error);
+    console.error("Checkout route error:", error);
 
     return NextResponse.json(
-      { error: "Could not create checkout" },
+      { error: "Something went wrong while creating checkout." },
       { status: 500 }
     );
   }

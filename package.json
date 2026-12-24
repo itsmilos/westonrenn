@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@creem_io/react": "^0.2.3",
     "@polar-sh/checkout": "^0.4.3",
     "@polar-sh/nextjs": "^1.0.0",
     "@polar-sh/sdk": "^1.0.2",
