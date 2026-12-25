@@ -1,8 +1,9 @@
+
 "use client";
 
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { ArrowDown, Eye } from "lucide-react";
+import { ArrowDown, Eye, ArrowUpRight } from "lucide-react";
 
 const paragraphs = [
   `I used to believe reality was something we simply inherited. A world already defined for us. Rules already written. Roles already assigned.`,
@@ -33,7 +34,6 @@ const principles = [
 const closingParagraphs = [
   `What fascinated me most was that these principles were not confined to one institution or one group. They appeared across psychology, human behavior, symbolism, persuasion, wealth, social structures, ancient philosophies, and the modern systems that compete for our attention every day.`,
   `I began studying the patterns. How narratives are built. How beliefs are reinforced. How crowds can be moved. How individuals can be persuaded without realizing they are being persuaded.`,
-  `And eventually, I had to confront a difficult possibility:`,
 ];
 
 const fadeUp = {
@@ -277,118 +277,77 @@ export default function RealityManifesto() {
           </div>
         </div>
 
-        <div className="mt-32 grid gap-3 md:mt-44 lg:grid-cols-12">
+        {/* SHORT CLOSING */}
+        <div className="mt-28 md:mt-36">
           <motion.div
             {...fadeUp}
             transition={{ duration: 0.8 }}
-            className="border border-white/[0.07] bg-[#10100f] p-8 lg:col-span-4 lg:p-10"
+            className="mx-auto grid max-w-5xl gap-8 md:grid-cols-2 md:gap-16"
           >
-            <p className="text-[8px] uppercase tracking-[0.5em] text-[#a89577]">
-              Going deeper
+            <div>
+              <p className="text-[8px] uppercase tracking-[0.5em] text-[#a89577]">
+                Beyond the surface
+              </p>
+
+              <h3 className="mt-5 font-serif text-3xl leading-tight text-[#eeeae2] md:text-4xl">
+                Looking beyond what we are told.
+              </h3>
+            </div>
+
+            <div className="space-y-5 text-[14px] leading-7 text-white/40 md:pt-8">
+              {closingParagraphs.map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
+            </div>
+          </motion.div>
+
+          <motion.div
+            {...fadeUp}
+            transition={{ duration: 0.9 }}
+            className="mx-auto mt-24 max-w-5xl border-y border-[#a89577]/20 py-14 text-center md:mt-32 md:py-20"
+          >
+            <p className="mb-7 text-[8px] uppercase tracking-[0.5em] text-[#a89577]">
+              The realization
             </p>
 
-            <div className="mt-8 h-px w-20 bg-[#a89577]/40" />
+            <h3 className="font-serif text-[36px] leading-[1.12] tracking-[-0.03em] text-[#eeeae2] sm:text-5xl md:text-6xl lg:text-7xl">
+              Perhaps the greatest limitation in most people&apos;s lives
+              <span className="text-[#a89577]">
+                {" "}
+                is not the world around them.
+              </span>
+            </h3>
 
-            <p className="mt-8 max-w-[220px] text-[9px] uppercase leading-6 tracking-[0.3em] text-white/20">
-              Studying the patterns behind belief, influence, perception, and
-              human behavior.
+            <p className="mt-8 font-serif text-2xl text-[#c8b89a] md:text-3xl">
+              It is the version of reality they have accepted.
             </p>
           </motion.div>
 
           <motion.div
             {...fadeUp}
-            transition={{ duration: 0.8, delay: 0.1 }}
-            className="space-y-9 border border-white/[0.07] bg-[#0f0f0e] p-8 lg:col-span-8 lg:p-12"
+            transition={{ duration: 0.8 }}
+            className="mx-auto mt-20 flex max-w-5xl flex-col justify-between gap-8 md:flex-row md:items-center"
           >
-            {closingParagraphs.map((paragraph, index) => (
-              <motion.p
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-80px" }}
-                transition={{
-                  duration: 0.8,
-                  delay: index * 0.08,
-                }}
-                className={
-                  index === 2
-                    ? "pt-4 font-serif text-[28px] leading-[1.3] text-[#c8b89a] md:text-[38px]"
-                    : "text-[15px] leading-8 text-white/45 md:text-[16px]"
-                }
-              >
-                {paragraph}
-              </motion.p>
-            ))}
-          </motion.div>
-        </div>
-
-        <motion.div
-          {...fadeUp}
-          transition={{ duration: 1 }}
-          className="mt-32 border border-white/[0.07] bg-[#10100f] p-8 text-center md:mt-52 md:p-16 lg:p-24"
-        >
-          <p className="mb-8 text-[8px] uppercase tracking-[0.55em] text-[#a89577]">
-            The difficult possibility
-          </p>
-
-          <h3 className="font-serif text-[38px] leading-[1.05] tracking-[-0.03em] text-[#eeeae2] sm:text-[48px] md:text-[64px] lg:text-[76px]">
-            Perhaps the greatest limitation
-            <br className="hidden md:block" />
-            in most people&apos;s lives
-            <br className="hidden md:block" />
-            <span className="text-[#a89577]">
-              is not the world around them.
-            </span>
-          </h3>
-        </motion.div>
-
-        <motion.div
-          {...fadeUp}
-          transition={{ duration: 1 }}
-          className="mx-auto mt-28 max-w-4xl text-center md:mt-40"
-        >
-          <div className="mx-auto mb-10 h-px w-16 bg-[#a89577]/50" />
-
-          <p className="font-serif text-[28px] leading-[1.35] text-[#c8b89a] md:text-[38px]">
-            It is the version of reality
-            <br />
-            they have accepted.
-          </p>
-
-          <p className="mx-auto mt-10 max-w-2xl text-[14px] leading-7 text-white/35 md:text-[15px]">
-            Reality Before the Script is an exploration of what exists beneath
-            the stories we are given and what happens when you begin questioning
-            the script itself.
-          </p>
-        </motion.div>
-
-        <motion.div
-          {...fadeUp}
-          transition={{ duration: 0.9 }}
-          className="relative mx-auto mt-32 max-w-5xl border-t border-[#d8d1c5]/[0.08] pt-16 md:mt-44 md:pt-20"
-        >
-          <div className="grid gap-10 md:grid-cols-2">
             <div>
               <p className="text-[8px] uppercase tracking-[0.5em] text-[#a89577]">
                 An invitation
               </p>
 
-              <h4 className="mt-5 font-serif text-3xl text-[#eeeae2] md:text-4xl">
+              <h4 className="mt-4 font-serif text-3xl text-[#eeeae2] md:text-4xl">
                 Look closer.
               </h4>
-            </div>
 
-            <div>
-              <p className="text-[14px] leading-7 text-white/40">
-                This is not a book asking you to accept every claim as truth. It
-                is an invitation to examine the mechanisms behind belief,
-                recognize the forces competing for your attention, question
-                assumptions you have carried for years, and decide for yourself
-                what is real.
+              <p className="mt-4 max-w-xl text-[14px] leading-7 text-white/35">
+                An invitation to question assumptions, examine the forces
+                shaping our beliefs, and decide for yourself what is real.
               </p>
             </div>
-          </div>
-        </motion.div>
+
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#a89577]/30 text-[#a89577]">
+              <ArrowUpRight size={19} strokeWidth={1} />
+            </div>
+          </motion.div>
+        </div>
 
         <motion.div
           animate={{
@@ -400,7 +359,7 @@ export default function RealityManifesto() {
             repeat: Infinity,
             ease: "easeInOut",
           }}
-          className="relative mt-24 flex justify-center"
+          className="relative mt-20 flex justify-center"
         >
           <ArrowDown size={16} strokeWidth={1} className="text-[#a89577]" />
         </motion.div>

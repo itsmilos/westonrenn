@@ -676,7 +676,7 @@ export default function ProductPage() {
                   <ArrowUpRight
                     size={14}
                     strokeWidth={1}
-                    className="text-white/20 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    className="text-white/20 transition-transform duration-300 group-hover:-translate-y-0.5 group-hovers:translate-x-0.5"
                   />
                 </div>
 

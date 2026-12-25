@@ -3,6 +3,7 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { useRef } from "react";
+import Link from "next/link";
 
 const chapters = [
   {
@@ -147,9 +148,33 @@ export default function BookChapters() {
 
         <motion.div
           whileHover={{ x: 4, y: -4 }}
-          className="mt-8 inline-flex text-[#a89577]"
+          className="relative mt-8 inline-flex"
         >
-          <ArrowUpRight size={20} strokeWidth={1} />
+          <motion.div
+            animate={{
+              opacity: [0, 0.25, 0],
+              scale: [0.9, 1.2, 1.5],
+            }}
+            transition={{
+              duration: 2.8,
+              delay: 0.35,
+              repeat: Infinity,
+              repeatDelay: 1.5,
+              ease: "easeOut",
+            }}
+            className="pointer-events-none absolute -inset-3 rounded-full border border-[#a89577]/20"
+          />
+
+          <Link
+            href="/products/reality-before-the-script"
+            className="group relative flex items-center gap-5 rounded-full border border-[#c8b89a]/15 bg-[#151513] px-8 py-4 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#eeeae2] shadow-[0_15px_50px_rgba(0,0,0,0.5)] transition-all duration-500 hover:border-[#c8b89a]/30 hover:bg-[#1b1a17]"
+          >
+            <span>Enter The Reality</span>
+
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#b09a76] text-[#0b0b0a] transition-transform duration-300 group-hover:translate-x-1">
+              <ArrowUpRight size={14} strokeWidth={2} />
+            </span>
+          </Link>
         </motion.div>
       </div>
     </section>
@@ -243,3 +268,4 @@ function Chapter({
     </section>
   );
 }
+
