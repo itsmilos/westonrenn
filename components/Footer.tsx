@@ -51,14 +51,14 @@ function LegalModal({
         aria-labelledby="legal-modal-title"
         className="relative flex max-h-[85dvh] w-full max-w-2xl flex-col overflow-hidden border border-[#a89577]/20 bg-[#0e0e0c] shadow-2xl"
       >
-        
+        {/* Background texture */}
         <div className="pointer-events-none absolute inset-0">
           <div className="absolute -right-40 -top-40 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(168,149,119,0.09),transparent_70%)]" />
 
           <div className="absolute inset-0 opacity-[0.025] [background-image:linear-gradient(rgba(238,234,226,0.5)_1px,transparent_1px),linear-gradient(90deg,rgba(238,234,226,0.5)_1px,transparent_1px)] [background-size:70px_70px]" />
         </div>
 
-       
+        {/* Header */}
         <div className="relative flex items-center justify-between border-b border-white/[0.08] px-6 py-6 sm:px-10">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center border border-[#a89577]/20 text-[#a89577]">
@@ -93,7 +93,7 @@ function LegalModal({
           </button>
         </div>
 
-
+        {/* Content */}
         <div className="relative overflow-y-auto px-6 py-8 sm:px-10 sm:py-10">
           <div className="mb-8">
             <p className="text-[9px] uppercase tracking-[0.25em] text-[#68645d]">
@@ -343,6 +343,7 @@ function LegalModal({
             </div>
           )}
         </div>
+
 
         <div className="relative flex items-center justify-between border-t border-white/[0.08] px-6 py-5 sm:px-10">
           <span className="text-[8px] uppercase tracking-[0.25em] text-[#57544f]">

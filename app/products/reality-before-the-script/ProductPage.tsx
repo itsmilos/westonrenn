@@ -10,7 +10,7 @@ const EDITIONS = [
     id: "single",
     name: "Reality Before The Script",
     description: "Digital Edition · Delivered instantly",
-    price: 22.00,
+    price: 20.00,
     originalPrice: 40,
     image: "/ebook2.webp",
   },
