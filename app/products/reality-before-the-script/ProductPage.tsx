@@ -51,22 +51,21 @@ const EDITION_API_KEYS: Record<string, string> = {
 };
 
 export default function ProductPage() {
-  const [viewers, setViewers] = useState(24);
   const [selectedEdition, setSelectedEdition] = useState(EDITIONS[0]);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
-  
-useEffect(() => {
-  const resetCheckout = () => {
-    setCheckoutLoading(false);
-  };
 
-  window.addEventListener("pageshow", resetCheckout);
+  useEffect(() => {
+    const resetCheckout = () => {
+      setCheckoutLoading(false);
+    };
 
-  return () => {
-    window.removeEventListener("pageshow", resetCheckout);
-  };
-}, []);
+    window.addEventListener("pageshow", resetCheckout);
+
+    return () => {
+      window.removeEventListener("pageshow", resetCheckout);
+    };
+  }, []);
 
   const openCheckout = async () => {
     if (checkoutLoading) return;
@@ -119,17 +118,6 @@ useEffect(() => {
       const img = new Image();
       img.src = ed.image;
     });
-  }, []);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setViewers((prev) => {
-        const change = Math.random() > 0.5 ? 1 : -1;
-        return Math.min(Math.max(prev + change, 18), 38);
-      });
-    }, 2500);
-
-    return () => clearInterval(interval);
   }, []);
 
   return (
@@ -419,22 +407,6 @@ useEffect(() => {
             </div>
           </div>
 
-          <div className="mt-5 flex justify-center sm:mt-7">
-            <div className="flex items-center gap-3 text-[9px] text-[#77736b] sm:text-[10px]">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#a89577] opacity-60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#a89577]" />
-              </span>
-
-              <span>
-                <strong className="font-medium text-[#c8b89a]">
-                  {viewers}
-                </strong>{" "}
-                people are viewing this right now
-              </span>
-            </div>
-          </div>
-
           <div className="mt-6 flex justify-center sm:mt-8">
             <button
               type="button"
@@ -585,6 +557,7 @@ useEffect(() => {
                   <span className="text-[8px] uppercase tracking-[0.4em] text-[#a89577]">
                     The premise
                   </span>
+
                   <span className="text-[8px] tracking-[0.3em] text-white/15">
                     01
                   </span>
@@ -616,10 +589,12 @@ useEffect(() => {
                   <span className="text-[8px] tracking-[0.3em] text-white/15">
                     01
                   </span>
+
                   <div>
                     <p className="font-serif text-[32px] leading-none text-[#c8b89a] sm:text-[38px]">
                       41
                     </p>
+
                     <p className="mt-2 text-[7px] uppercase leading-4 tracking-[0.15em] text-white/30 sm:mt-3 sm:text-[8px] sm:tracking-[0.18em]">
                       Chapters
                     </p>
@@ -630,10 +605,12 @@ useEffect(() => {
                   <span className="text-[8px] tracking-[0.3em] text-white/15">
                     02
                   </span>
+
                   <div>
                     <p className="font-serif text-[32px] leading-none text-[#c8b89a] sm:text-[38px]">
                       01
                     </p>
+
                     <p className="mt-2 text-[7px] uppercase leading-4 tracking-[0.15em] text-white/30 sm:mt-3 sm:text-[8px] sm:tracking-[0.18em]">
                       Edition
                     </p>
@@ -644,10 +621,12 @@ useEffect(() => {
                   <span className="text-[8px] tracking-[0.3em] text-white/15">
                     03
                   </span>
+
                   <div>
                     <p className="font-serif text-[32px] leading-none text-[#c8b89a] sm:text-[38px]">
                       ∞
                     </p>
+
                     <p className="mt-2 text-[7px] uppercase leading-4 tracking-[0.15em] text-white/30 sm:mt-3 sm:text-[8px] sm:tracking-[0.18em]">
                       Questions
                     </p>
